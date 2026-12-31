@@ -1,5 +1,5 @@
 import type { CapsulePublicPayload, CapsuleStatus, FriendFull, MemoryItem, PhotoFit } from '../types';
-import { STATIC_CAPSULE, STATIC_VISMAYA } from '../data/capsule';
+import { STATIC_CAPSULE, STATIC_VISMAYA } from './staticCapsule';
 
 function authHeaders(token: string | null): HeadersInit {
   const headers: Record<string, string> = {
