@@ -1,4 +1,5 @@
 import type { CapsulePublicPayload, CapsuleStatus, FriendFull, MemoryItem, PhotoFit } from '../types';
+import { STATIC_CAPSULE, STATIC_VISMAYA } from '../data/capsule';
 
 function authHeaders(token: string | null): HeadersInit {
   const headers: Record<string, string> = {
@@ -11,6 +12,10 @@ function authHeaders(token: string | null): HeadersInit {
 }
 
 async function handleJson<T>(res: Response): Promise<T> {
+  const contentType = res.headers.get('content-type') || '';
+  if (!contentType.includes('application/json')) {
+    throw new Error('Static host mode');
+  }
   const payload = (await res.json().catch(() => ({}))) as { error?: string } & T;
   if (!res.ok) {
     throw new Error(payload.error || `Request failed (${res.status})`);
@@ -19,24 +24,36 @@ async function handleJson<T>(res: Response): Promise<T> {
 }
 
 export async function fetchCapsuleStatus(): Promise<CapsuleStatus> {
-  const res = await fetch('/api/capsule/status', { cache: 'no-store' });
-  return handleJson<CapsuleStatus>(res);
+  try {
+    const res = await fetch('/api/capsule/status', { cache: 'no-store' });
+    return await handleJson<CapsuleStatus>(res);
+  } catch {
+    return STATIC_CAPSULE.status;
+  }
 }
 
 export async function fetchCapsulePublic(token: string | null): Promise<CapsulePublicPayload> {
-  const res = await fetch('/api/capsule/public', {
-    headers: token ? { Authorization: `Bearer ${token}` } : undefined,
-    cache: 'no-store',
-  });
-  return handleJson<CapsulePublicPayload>(res);
+  try {
+    const res = await fetch('/api/capsule/public', {
+      headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+      cache: 'no-store',
+    });
+    return await handleJson<CapsulePublicPayload>(res);
+  } catch {
+    return STATIC_CAPSULE;
+  }
 }
 
 export async function fetchFriendLetter(id: string, token: string | null): Promise<FriendFull> {
-  const res = await fetch(`/api/friends/${encodeURIComponent(id)}`, {
-    headers: token ? { Authorization: `Bearer ${token}` } : undefined,
-    cache: 'no-store',
-  });
-  return handleJson<FriendFull>(res);
+  try {
+    const res = await fetch(`/api/friends/${encodeURIComponent(id)}`, {
+      headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+      cache: 'no-store',
+    });
+    return await handleJson<FriendFull>(res);
+  } catch {
+    return STATIC_VISMAYA;
+  }
 }
 
 export async function claimAdminPassword(password: string): Promise<{ token: string }> {

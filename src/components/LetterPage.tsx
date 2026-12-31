@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { ArrowLeft, Camera, X } from 'lucide-react';
+import nebulaBg from '../assets/images/pink_midnight_nebula_1798742723861.jpg';
 import {
   claimAdminPassword,
   fileToDataUrl,
@@ -27,6 +28,17 @@ const PETALS = [
   { left: '91%', size: 12, duration: '16.5s', delay: '4.6s' },
 ];
 
+function resolvePhotoUrl(url: string): string {
+  if (!url) return '';
+  if (url.startsWith('/assets/')) {
+    return `${import.meta.env.BASE_URL}${url.slice(1)}`;
+  }
+  if (url.startsWith('assets/')) {
+    return `${import.meta.env.BASE_URL}${url}`;
+  }
+  return url;
+}
+
 export default function LetterPage({
   friend,
   status,
@@ -37,6 +49,7 @@ export default function LetterPage({
   onBack,
   onLaunchSparkles,
 }: LetterPageProps) {
+  const resolvedPhotoUrl = resolvePhotoUrl(friend.photoUrl);
   const [uploadOpen, setUploadOpen] = useState(false);
   const [passcode, setPasscode] = useState('');
   const [busy, setBusy] = useState(false);
@@ -96,7 +109,7 @@ export default function LetterPage({
       <div
         className="pointer-events-none absolute inset-0 bg-cover bg-center opacity-35"
         style={{
-          backgroundImage: "url('/src/assets/images/pink_midnight_nebula_1798742723861.jpg')",
+          backgroundImage: `url(${nebulaBg})`,
         }}
       />
       <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#160A18]/65 via-[#1B0C20]/52 to-[#160A18]/92" />
@@ -136,10 +149,10 @@ export default function LetterPage({
               />
               <div className="group polaroid-frame relative rounded-md p-3.5 pb-6 animate-polaroid-enter">
                 <div className="relative aspect-[3/4] w-full overflow-hidden rounded-[2px] bg-[#F7E6ED] flex items-center justify-center">
-                  {friend.photoUrl ? (
+                  {resolvedPhotoUrl ? (
                     <>
                       <img
-                        src={friend.photoUrl}
+                        src={resolvedPhotoUrl}
                         alt={friend.name}
                         referrerPolicy="no-referrer"
                         className={`h-full w-full ${

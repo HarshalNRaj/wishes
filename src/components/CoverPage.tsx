@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Heart, Lock, Sparkles } from 'lucide-react';
+import nebulaBg from '../assets/images/pink_midnight_nebula_1798742723861.jpg';
 
 interface CoverPageProps {
   friendName: string;
@@ -59,7 +60,7 @@ export default function CoverPage({
       <div
         className="pointer-events-none absolute inset-0 bg-cover bg-center opacity-44 animate-bg-pan"
         style={{
-          backgroundImage: "url('/src/assets/images/pink_midnight_nebula_1798742723861.jpg')",
+          backgroundImage: `url(${nebulaBg})`,
         }}
       />
       <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#160A18]/60 via-[#1A0B1E]/50 to-[#160A18]/88" />
